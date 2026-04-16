@@ -5,11 +5,16 @@ import {
   useSpring,
   useTransform,
 } from 'framer-motion'
-import { useCallback, useRef } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { personalInfo } from '../../data/personal'
 import { fadeInUp, staggerContainer } from '../../utils/animations'
 import { SECTION_IDS } from '../../utils/constants'
 import { HeroCTA } from './HeroCTA'
+import {
+  HeroTitleAnimation,
+  type HeroTitleAnimationHandle,
+  type HeroTitleAnimationPhase,
+} from './HeroTitleAnimation'
 
 const SPRING_SLOW = { damping: 25, stiffness: 60, mass: 1 }
 const SPRING_FAST = { damping: 20, stiffness: 150, mass: 0.5 }
@@ -17,6 +22,10 @@ const SPRING_FAST = { damping: 20, stiffness: 150, mass: 0.5 }
 export function Hero() {
   const shouldReduceMotion = useReducedMotion()
   const sectionRef = useRef<HTMLElement>(null)
+  const titleRef = useRef<HTMLHeadingElement>(null)
+  const titleAnimationRef = useRef<HeroTitleAnimationHandle>(null)
+  const [titleAnimationPhase, setTitleAnimationPhase] =
+    useState<HeroTitleAnimationPhase>('idle')
 
   // Raw mouse offset in pixels from section center
   const mouseX = useMotionValue(0)
@@ -54,6 +63,15 @@ export function Hero() {
     },
     [shouldReduceMotion, mouseX, mouseY, cursorLeft, cursorTop],
   )
+
+  const handleTitleClick = useCallback(() => {
+    if (shouldReduceMotion || titleAnimationPhase !== 'idle') return
+    titleAnimationRef.current?.triggerAnimation()
+  }, [shouldReduceMotion, titleAnimationPhase])
+
+  const titleIsHidden =
+    titleAnimationPhase === 'pixelate' || titleAnimationPhase === 'gol'
+  const titleIsIdle = titleAnimationPhase === 'idle'
 
   return (
     <section
@@ -107,8 +125,19 @@ export function Hero() {
           Hello, I&apos;m
         </motion.p>
         <motion.h1
+          ref={titleRef}
+          onClick={handleTitleClick}
           variants={shouldReduceMotion ? undefined : fadeInUp}
-          className="mt-3 text-5xl font-bold tracking-tight md:text-7xl"
+          animate={
+            titleIsHidden
+              ? { opacity: 0, transition: { duration: 0.6 } }
+              : shouldReduceMotion
+                ? undefined
+                : 'visible'
+          }
+          className={`mt-3 text-5xl font-bold tracking-tight md:text-7xl ${
+            !shouldReduceMotion && titleIsIdle ? 'cursor-pointer select-none' : ''
+          }`}
         >
           {personalInfo.name}
         </motion.h1>
@@ -128,6 +157,13 @@ export function Hero() {
           <HeroCTA />
         </motion.div>
       </motion.div>
+      <HeroTitleAnimation
+        ref={titleAnimationRef}
+        text={personalInfo.name}
+        targetRef={titleRef}
+        disabled={Boolean(shouldReduceMotion)}
+        onPhaseChange={setTitleAnimationPhase}
+      />
     </section>
   )
 }

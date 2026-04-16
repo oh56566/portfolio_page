@@ -24,15 +24,20 @@ export function ProjectCard({ project, onSelect }: ProjectCardProps) {
       )}
       onClick={() => onSelect(project.id)}
     >
-      <div className="relative aspect-video overflow-hidden">
+      <div className="group/image relative aspect-video overflow-hidden">
         <img
           src={project.thumbnail}
           alt={project.title}
           loading="lazy"
-          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+          className={cn(
+            'h-full w-full transition-transform duration-500 group-hover/image:scale-105',
+            project.imageAspect === 'portrait'
+              ? 'object-contain bg-bg-secondary'
+              : 'object-cover',
+          )}
         />
 
-        <div className="absolute inset-0 flex items-center justify-center gap-3 bg-bg-primary/80 opacity-0 backdrop-blur-sm transition-opacity group-hover:opacity-100">
+        <div className="absolute inset-0 flex items-center justify-center gap-3 bg-bg-primary/80 opacity-0 backdrop-blur-sm transition-opacity group-hover/image:opacity-100">
           {githubLink ? (
             <a
               href={githubLink.url}

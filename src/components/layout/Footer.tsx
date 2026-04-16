@@ -1,13 +1,5 @@
-import { FaEnvelope, FaGithub, FaLinkedin } from 'react-icons/fa6'
-import { FiExternalLink } from 'react-icons/fi'
-import type { IconType } from 'react-icons/lib'
 import { personalInfo } from '../../data/personal'
-
-const iconMap: Record<string, IconType> = {
-  FaGithub,
-  FaLinkedin,
-  FaEnvelope,
-}
+import { getSocialIcon } from '../../utils/socialIcons'
 
 export function Footer() {
   return (
@@ -15,7 +7,7 @@ export function Footer() {
       <div className="mx-auto flex max-w-6xl flex-col items-center gap-5">
         <div className="flex items-center gap-4">
           {personalInfo.socialLinks.map((link) => {
-            const Icon = iconMap[link.icon] ?? FiExternalLink
+            const Icon = getSocialIcon(link.icon)
             return (
               <a
                 key={link.platform}
@@ -30,7 +22,7 @@ export function Footer() {
             )
           })}
         </div>
-        <p className="text-sm text-text-muted">© 2025 {personalInfo.name}. All rights reserved.</p>
+        <p className="text-sm text-text-muted">© {new Date().getFullYear()} {personalInfo.name}. All rights reserved.</p>
       </div>
     </footer>
   )

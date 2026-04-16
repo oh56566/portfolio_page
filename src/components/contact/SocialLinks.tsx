@@ -1,15 +1,7 @@
 import { motion, useReducedMotion } from 'framer-motion'
-import { FaEnvelope, FaGithub, FaLinkedin } from 'react-icons/fa6'
-import { FiExternalLink } from 'react-icons/fi'
-import type { IconType } from 'react-icons/lib'
 import { personalInfo } from '../../data/personal'
 import { fadeInUp, staggerContainer } from '../../utils/animations'
-
-const iconMap: Record<string, IconType> = {
-  FaGithub,
-  FaLinkedin,
-  FaEnvelope,
-}
+import { getSocialIcon } from '../../utils/socialIcons'
 
 export function SocialLinks() {
   const shouldReduceMotion = useReducedMotion()
@@ -23,7 +15,7 @@ export function SocialLinks() {
       className="flex flex-wrap justify-center gap-4"
     >
       {personalInfo.socialLinks.map((link) => {
-        const Icon = iconMap[link.icon] ?? FiExternalLink
+        const Icon = getSocialIcon(link.icon)
         return (
           <motion.a
             key={link.platform}
