@@ -54,7 +54,7 @@ export function Projects() {
         </div>
       ) : null}
 
-      <ProjectGrid projects={filteredProjects} onSelect={setSelectedId} />
+      <ProjectGrid key={activeCategory} projects={filteredProjects} onSelect={setSelectedId} />
 
       <ProjectModal
         project={selectedProject}

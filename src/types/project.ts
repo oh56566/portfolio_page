@@ -16,4 +16,5 @@ export interface Project {
   readonly links: readonly ProjectLink[]
   readonly featured: boolean
   readonly completedAt: string
+  readonly imageAspect?: 'portrait' | 'landscape'
 }

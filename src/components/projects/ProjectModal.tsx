@@ -1,8 +1,9 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { FiChevronLeft, FiChevronRight, FiExternalLink, FiGithub, FiX } from 'react-icons/fi'
 import { useScrollLock } from '../../hooks/useScrollLock'
 import type { Project } from '../../types/project'
+import { cn } from '../../utils/cn'
 import { ProjectTechBadge } from './ProjectTechBadge'
 
 interface ProjectModalProps {
@@ -10,9 +11,12 @@ interface ProjectModalProps {
   readonly onClose: () => void
 }
 
+const FOCUSABLE_SELECTOR = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+
 export function ProjectModal({ project, onClose }: ProjectModalProps) {
   const shouldReduceMotion = useReducedMotion()
   const [currentImageIndex, setCurrentImageIndex] = useState(0)
+  const modalRef = useRef<HTMLDivElement>(null)
 
   useScrollLock(!!project)
 
@@ -20,6 +24,20 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
     (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         onClose()
+        return
+      }
+      if (e.key === 'Tab' && modalRef.current) {
+        const focusable = modalRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)
+        if (focusable.length === 0) return
+        const first = focusable[0]
+        const last = focusable[focusable.length - 1]
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault()
+          last.focus()
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault()
+          first.focus()
+        }
       }
     },
     [onClose],
@@ -33,8 +51,20 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
   }, [handleKeyDown])
 
   useEffect(() => {
+    if (project) {
+      const previouslyFocused = document.activeElement as HTMLElement | null
+      modalRef.current?.focus()
+      return () => {
+        previouslyFocused?.focus()
+      }
+    }
+  }, [project])
+
+  const prevProjectIdRef = useRef(project?.id)
+  if (prevProjectIdRef.current !== project?.id) {
+    prevProjectIdRef.current = project?.id
     setCurrentImageIndex(0)
-  }, [project?.id])
+  }
 
   const handlePrev = () => {
     if (!project) return
@@ -64,11 +94,16 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
           />
 
           <motion.div
+            ref={modalRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label={project.title}
+            tabIndex={-1}
             initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.95, y: 20 }}
             animate={shouldReduceMotion ? undefined : { opacity: 1, scale: 1, y: 0 }}
             exit={shouldReduceMotion ? undefined : { opacity: 0, scale: 0.95, y: 20 }}
             transition={{ duration: 0.3, ease: 'easeOut' }}
-            className="fixed inset-4 z-50 mx-auto my-auto flex max-h-[90vh] max-w-4xl flex-col overflow-hidden rounded-2xl border border-border bg-bg-secondary"
+            className="fixed inset-4 z-50 mx-auto my-auto flex max-h-[90vh] max-w-4xl flex-col overflow-hidden rounded-2xl border border-border bg-bg-secondary outline-none"
           >
             <div className="flex items-center justify-between border-b border-border px-6 py-4">
               <h2 className="text-xl font-bold">{project.title}</h2>
@@ -83,11 +118,22 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
             </div>
 
             <div className="flex-1 overflow-y-auto p-6 md:p-8">
-              <div className="relative mb-6 overflow-hidden rounded-xl border border-border">
+              <div
+                className={cn(
+                  'relative mb-6 overflow-hidden rounded-xl border border-border',
+                  project.imageAspect === 'portrait'
+                    ? 'flex items-center justify-center bg-bg-secondary'
+                    : 'aspect-video',
+                )}
+              >
                 <img
                   src={project.images[currentImageIndex]}
                   alt={`${project.title} screenshot ${currentImageIndex + 1}`}
-                  className="aspect-video w-full object-cover"
+                  className={cn(
+                    project.imageAspect === 'portrait'
+                      ? 'max-h-[65vh] w-auto object-contain'
+                      : 'aspect-video w-full object-cover',
+                  )}
                 />
                 {project.images.length > 1 ? (
                   <>
